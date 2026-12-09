@@ -130,6 +130,6 @@ module.exports = app;
 
 if (require.main === module) {
   app.listen(PORT, () => console.log(`Vod Foot sur http://localhost:${PORT}  (config: /configure, dashboard: /admin)`));
-  src.refreshAll().catch(e => console.error('refresh initial', e.message));
-  setInterval(() => src.refreshAll().catch(() => {}), (+process.env.REFRESH_MIN || 20) * 60e3).unref();
+  src.kick(); // en arrière-plan : le serveur répond tout de suite
+  setInterval(() => src.kick(), (+process.env.REFRESH_MIN || 20) * 60e3).unref();
 }
