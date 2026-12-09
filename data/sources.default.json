@@ -1,0 +1,10 @@
+[
+  { "id": "premier",    "name": "Premier League (officiel)",   "handle": "premierleague",   "league": "premier" },
+  { "id": "laliga",     "name": "LaLiga (officiel)",           "handle": "LaLiga",          "league": "laliga" },
+  { "id": "seriea",     "name": "Serie A (officiel)",          "handle": "SerieA",          "league": "seriea" },
+  { "id": "bundesliga", "name": "Bundesliga (officiel)",       "handle": "bundesliga",      "league": "bundesliga" },
+  { "id": "ligue1",     "name": "Ligue 1 (officiel)",          "handle": "Ligue1UberEats",  "league": "ligue1" },
+  { "id": "ucl",        "name": "UEFA Champions League",       "handle": "ChampionsLeague", "league": "ucl" },
+  { "id": "primefr",    "name": "Prime Video Sport FR",        "handle": "primevideosportfr","league": "ligue1" },
+  { "id": "canalsport", "name": "Canal+ Sport",                "handle": "CanalplusSport",  "league": "ligue1" }
+]

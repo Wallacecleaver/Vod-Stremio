@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vod Foot — Dashboard</title>
+<style>
+:root{--bg:#0e1411;--card:#17201b;--line:#25332b;--fg:#e8f0ea;--mut:#8fa397;--acc:#2ecc71;--bad:#e5534b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}h1{margin:0 0 16px}h2{font-size:15px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}.cards .card{margin:0}
+.big{font-size:26px;font-weight:700}.mut{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500;font-size:12px}
+.ok{color:var(--acc)}.ko{color:var(--bad)}
+input,select,button{font:inherit;color:var(--fg);background:#0f1612;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.p{background:var(--acc);color:#05210f;border:0;font-weight:600}button.d{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px}#login{max-width:320px;margin:15vh auto}.hide{display:none}
+.vid{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+a{color:var(--acc)}
+</style></head><body><main>
+<div id="login" class="card"><h2>Dashboard Vod Foot</h2><div class="row"><input id="pw" type="password" placeholder="Mot de passe admin" style="flex:1"><button class="p" id="go">Entrer</button></div><p class="mut" id="err"></p></div>
+
+<div id="app" class="hide">
+  <div class="row" style="justify-content:space-between;align-items:center"><h1>⚽ Vod Foot — Dashboard</h1><div class="row"><button id="refreshAll" class="p">Rafraîchir tout</button><button id="logout">Quitter</button></div></div>
+  <div class="cards" id="cards"></div>
+  <div class="card"><h2>Sources</h2><div style="overflow-x:auto"><table><thead><tr><th>Source</th><th>Championnat</th><th>Replays</th><th>État</th><th></th></tr></thead><tbody id="srcs"></tbody></table></div></div>
+  <div class="card"><h2>Ajouter une source YouTube</h2><div class="row">
+    <input id="nName" placeholder="Nom"><input id="nHandle" placeholder="@handle ou UC… (channelId)"><select id="nLeague"></select>
+    <input id="nInc" placeholder="Filtre inclure (regex, optionnel)"><button class="p" id="nAdd">Ajouter</button></div><p class="mut" id="nErr"></p></div>
+  <div class="card"><h2>Équipes les plus configurées</h2><div id="top" class="mut"></div></div>
+  <div class="card"><h2>Dernières redifs <span class="mut" id="vidFilter"></span></h2><div id="vids"></div></div>
+</div>
+<script>
+const $ = s => document.querySelector(s); let key = sessionStorage.getItem('k') || '', filter = '';
+const api = async (path, opt = {}) => { const r = await fetch('/admin/api' + path, { ...opt, headers: { 'x-admin-key': key, 'content-type': 'application/json' }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ago = t => { if (!t) return '—'; const m = Math.round((Date.now()-t)/60000); return m < 1 ? 'à l’instant' : m < 90 ? m+' min' : Math.round(m/60)+' h'; };
+
+async function load(){
+  const o = await api('/overview');
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#cards').innerHTML = [['Configs installées', o.installs], ['Replays dispos', o.replays], ['Vidéos stockées', o.videosStored],
+    ['Req. catalogue', o.requests.catalog], ['Req. stream', o.requests.stream], ['Dernier refresh', ago(o.lastRefresh)]]
+    .map(([l,v]) => `<div class="card"><div class="mut">${l}</div><div class="big">${v}</div></div>`).join('');
+  $('#srcs').innerHTML = o.sources.map(s => { const st = s.status;
+    const state = !s.enabled ? '<span class="mut">désactivée</span>' : !st ? '<span class="mut">pas encore testée</span>'
+      : st.error ? `<span class="ko">✕ ${esc(st.error)}</span>` : `<span class="ok">✓ OK</span> <span class="mut">${ago(st.lastOk)} · ${st.feedCount} dans le flux</span>`;
+    return `<tr><td><b>${esc(s.name)}</b><div class="mut">${esc(s.handle ? '@'+s.handle : s.channelId || '')}</div></td><td>${esc(s.league)}</td><td><a href="#" data-f="${esc(s.id)}">${s.replays}</a></td><td>${state}</td>
+      <td class="row"><button data-r="${esc(s.id)}">Tester</button><button data-t="${esc(s.id)}" data-e="${s.enabled}">${s.enabled ? 'Désactiver' : 'Activer'}</button><button class="d" data-x="${esc(s.id)}">✕</button></td></tr>`; }).join('');
+  $('#nLeague').innerHTML = [...new Set(['ligue1','premier','laliga','seriea','bundesliga','ucl','custom', ...o.sources.map(s => s.league)])].map(l => `<option>${esc(l)}</option>`).join('');
+  $('#top').innerHTML = o.topTeams.length ? o.topTeams.map(([n,c]) => `${esc(n)} <b>${c}</b>`).join(' · ') : 'Pas encore de données';
+  const v = await api('/videos?limit=40' + (filter ? '&source=' + encodeURIComponent(filter) : ''));
+  $('#vidFilter').textContent = filter ? '(filtre : ' + filter + ' — ' : ''; if (filter) { const a = document.createElement('a'); a.href = '#'; a.textContent = 'tout afficher'; a.onclick = e => { e.preventDefault(); filter = ''; load(); }; $('#vidFilter').append(a, ')'); }
+  $('#vids').innerHTML = v.map(x => `<div class="vid"><span><a target="_blank" href="https://www.youtube.com/watch?v=${esc(x.id)}">${esc(x.title)}</a><div class="mut">${esc(x.channel || x.source)}</div></span><span class="mut">${x.published ? new Date(x.published).toLocaleDateString('fr-FR') : ''}</span></div>`).join('') || '<span class="mut">Aucune redif pour l’instant</span>';
+}
+async function guard(fn){ try { await fn(); } catch(e){ alert(e.message); } }
+document.addEventListener('click', e => { const d = e.target.dataset; if (!d) return;
+  if (d.r) guard(async () => { e.target.textContent = '…'; await api('/refresh', { method:'POST', body:{ id: d.r } }); await load(); });
+  if (d.t) guard(async () => { await api('/sources/' + encodeURIComponent(d.t), { method:'PATCH', body:{ enabled: d.e !== 'true' } }); await load(); });
+  if (d.x && confirm('Supprimer cette source ?')) guard(async () => { await api('/sources/' + encodeURIComponent(d.x), { method:'DELETE' }); await load(); });
+  if (d.f) { e.preventDefault(); filter = d.f; guard(load); } });
+$('#go').onclick = () => { key = $('#pw').value; load().then(() => sessionStorage.setItem('k', key)).catch(e => { $('#err').textContent = e.message; }); };
+$('#logout').onclick = () => { sessionStorage.removeItem('k'); location.reload(); };
+$('#refreshAll').onclick = () => guard(async () => { $('#refreshAll').textContent = '…'; await api('/refresh', { method:'POST', body:{} }); $('#refreshAll').textContent = 'Rafraîchir tout'; await load(); });
+$('#nAdd').onclick = async () => { const h = $('#nHandle').value.trim(); $('#nErr').textContent = '';
+  try { await api('/sources', { method:'POST', body:{ name: $('#nName').value.trim(), league: $('#nLeague').value, include: $('#nInc').value.trim() || undefined,
+    ...(/^UC[\w-]{22}$/.test(h) ? { channelId: h } : { handle: h.replace(/^@/, '') }) } }); $('#nName').value = $('#nHandle').value = ''; await load(); } catch(e){ $('#nErr').textContent = e.message; } };
+if (key) load().catch(() => { sessionStorage.removeItem('k'); });
+setInterval(() => { if (!$('#app').classList.contains('hide')) load().catch(() => {}); }, 30000);
+</script></main></body></html>

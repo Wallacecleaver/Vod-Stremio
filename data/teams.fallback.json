@@ -1,0 +1,31 @@
+{
+  "_note": "Secours si TheSportsDB ne répond pas. Saison 2025-26, à mettre à jour. Format : [nom, alias...]",
+  "ligue1": [
+    ["Paris Saint-Germain","PSG","Paris SG"],["Olympique de Marseille","Marseille","OM"],["Olympique Lyonnais","Lyon","OL"],
+    ["AS Monaco","Monaco"],["Lille OSC","Lille","LOSC"],["OGC Nice","Nice"],["RC Lens","Lens"],["Stade Rennais","Rennes"],
+    ["RC Strasbourg","Strasbourg"],["FC Nantes","Nantes"],["Toulouse FC","Toulouse"],["Stade Brestois","Brest"],
+    ["AJ Auxerre","Auxerre"],["Angers SCO","Angers"],["Le Havre AC","Le Havre"],["FC Metz","Metz"],["FC Lorient","Lorient"],["Paris FC"]
+  ],
+  "premier": [
+    ["Arsenal"],["Aston Villa","Villa"],["AFC Bournemouth","Bournemouth"],["Brentford"],["Brighton & Hove Albion","Brighton"],
+    ["Burnley"],["Chelsea"],["Crystal Palace"],["Everton"],["Fulham"],["Leeds United","Leeds"],["Liverpool"],
+    ["Manchester City","Man City"],["Manchester United","Man United","Man Utd"],["Newcastle United","Newcastle"],
+    ["Nottingham Forest"],["Sunderland"],["Tottenham Hotspur","Tottenham","Spurs"],["West Ham United","West Ham"],["Wolverhampton Wanderers","Wolves"]
+  ],
+  "laliga": [
+    ["Deportivo Alavés","Alaves"],["Athletic Club","Athletic Bilbao"],["Atlético de Madrid","Atletico Madrid","Atletico"],["FC Barcelona","Barcelona","Barça","Barca"],
+    ["Celta de Vigo","Celta"],["Elche"],["Espanyol"],["Getafe"],["Girona"],["Levante"],["Mallorca"],["Osasuna"],["Real Oviedo","Oviedo"],
+    ["Rayo Vallecano","Rayo"],["Real Betis","Betis"],["Real Madrid"],["Real Sociedad"],["Sevilla"],["Valencia"],["Villarreal"]
+  ],
+  "seriea": [
+    ["Atalanta"],["Bologna"],["Cagliari"],["Como"],["Cremonese"],["Fiorentina"],["Genoa"],["Hellas Verona","Verona"],["Inter Milan","Inter","Internazionale"],
+    ["Juventus","Juve"],["Lazio"],["Lecce"],["AC Milan","Milan"],["Napoli"],["Parma"],["Pisa"],["AS Roma","Roma"],["Sassuolo"],["Torino"],["Udinese"]
+  ],
+  "bundesliga": [
+    ["Bayern Munich","Bayern München","Bayern"],["Borussia Dortmund","Dortmund","BVB"],["Bayer Leverkusen","Leverkusen"],["RB Leipzig","Leipzig"],
+    ["Eintracht Frankfurt","Frankfurt"],["VfB Stuttgart","Stuttgart"],["SC Freiburg","Freiburg"],["VfL Wolfsburg","Wolfsburg"],
+    ["Borussia Mönchengladbach","Gladbach","Monchengladbach"],["Hoffenheim","TSG Hoffenheim"],["Mainz 05","Mainz"],["Werder Bremen","Bremen"],
+    ["FC Augsburg","Augsburg"],["Union Berlin"],["Heidenheim"],["FC St. Pauli","St Pauli"],["1. FC Köln","Köln","Koln","Cologne"],["Hamburger SV","Hamburg"]
+  ],
+  "ucl": []
+}

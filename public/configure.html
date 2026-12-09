@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vod Foot — Configuration</title>
+<style>
+:root{--bg:#0e1411;--card:#17201b;--line:#25332b;--fg:#e8f0ea;--mut:#8fa397;--acc:#2ecc71}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 80px}h1{margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 24px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.chip,button,input,textarea{font:inherit;color:var(--fg)}
+.chip{background:#0f1612;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;user-select:none}
+.chip.on{background:var(--acc);color:#05210f;border-color:var(--acc);font-weight:600}
+.tabs .chip{border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.team{display:flex;align-items:center;gap:8px;background:#0f1612;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;min-height:48px}
+.team.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.team img{width:26px;height:26px;object-fit:contain}.team span{font-size:13px;line-height:1.2}
+input,textarea{background:#0f1612;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+button{background:var(--acc);color:#05210f;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer}
+button.sec{background:#0f1612;color:var(--fg);border:1px solid var(--line)}
+label.opt{display:flex;gap:8px;align-items:center;margin:6px 0}label.opt input{width:auto}
+.muted{color:var(--mut);font-size:13px}code{background:#0f1612;padding:2px 6px;border-radius:6px;word-break:break-all}
+#out{display:none}
+</style></head><body><main>
+<h1>⚽ Vod Foot</h1>
+<p class="sub">Rediffusions et résumés de matchs depuis les chaînes YouTube officielles. Choisis tes équipes, installe dans Stremio.</p>
+
+<div class="card"><h2>1. Championnats (un catalogue par championnat)</h2><div class="row" id="leagues"></div></div>
+
+<div class="card"><h2>2. Tes équipes <span class="muted">(catalogue « Mes équipes »)</span></h2>
+  <div class="row tabs" id="tabs"></div>
+  <div class="grid" id="teams"></div>
+  <p class="muted" id="teamsMsg"></p>
+  <h2 style="margin-top:16px">Ajouter une équipe à la main</h2>
+  <div class="row"><input id="mName" placeholder="Nom (ex : Stade de Reims)" style="flex:2;min-width:180px"><input id="mAlias" placeholder="Alias séparés par des virgules (ex : Reims)" style="flex:2;min-width:180px"><button class="sec" id="mAdd">Ajouter</button></div>
+  <h2 style="margin-top:16px">Sélection</h2><div class="row" id="sel"><span class="muted">Aucune équipe</span></div>
+</div>
+
+<div class="card"><h2>3. Chaînes YouTube supplémentaires <span class="muted">(optionnel)</span></h2>
+  <textarea id="chans" rows="3" placeholder="Une par ligne : @handle, URL de chaîne ou identifiant UC…  (ex : le YouTube de ton club)"></textarea>
+  <p class="muted">Toutes les vidéos de replay de ces chaînes apparaissent dans « Mes équipes ».</p></div>
+
+<div class="card"><h2>4. Options</h2>
+  <label class="opt"><input type="checkbox" id="showAll"> Catalogue général « Redifs foot » (toutes les chaînes)</label>
+  <label class="opt"><input type="checkbox" id="perTeam"> Un catalogue séparé par équipe (8 max)</label></div>
+
+<div class="row"><button id="gen">Générer le lien d'installation</button></div>
+<div class="card" id="out" style="margin-top:16px">
+  <div class="row"><a id="stremio"><button>Installer dans Stremio</button></a><button class="sec" id="copy">Copier le lien</button></div>
+  <p class="muted">Lien manifest : <code id="url"></code></p>
+  <p class="muted">Stremio exige du HTTPS pour les addons hors <code>localhost</code>.</p></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const st = { teams: [], leagues: [], channels: [], showAll: true, perTeam: false };
+let L = [], cur = null;
+
+const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64 = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const has = n => st.teams.some(t => t.n === n);
+
+(function prefill(){ const p = location.pathname.split('/').filter(Boolean);
+  if (p.length === 2 && p[1] === 'configure') try { Object.assign(st, unb64(p[0])); st.teams = (st.teams||[]).map(t=>({n:t.n||t.name,a:t.a||t.aliases||[]})); } catch {} })();
+
+async function init(){
+  L = await (await fetch('/api/leagues')).json();
+  $('#leagues').innerHTML = ''; $('#tabs').innerHTML = '';
+  L.forEach(l => {
+    const c = el('span','chip'+(st.leagues.includes(l.id)?' on':''),l.name);
+    c.onclick = () => { toggle(st.leagues, l.id); c.classList.toggle('on'); };
+    $('#leagues').append(c);
+    const t = el('span','chip',l.name); t.onclick = () => loadTeams(l.id, t); $('#tabs').append(t);
+  });
+  $('#chans').value = (st.channels||[]).join('\n'); $('#showAll').checked = st.showAll !== false; $('#perTeam').checked = !!st.perTeam;
+  renderSel();
+  if (L.length) loadTeams(L[0].id, $('#tabs').firstChild);
+}
+function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+function toggle(arr, v){ const i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i,1); }
+
+async function loadTeams(id, tab){
+  document.querySelectorAll('#tabs .chip').forEach(c => c.classList.remove('on')); tab.classList.add('on');
+  $('#teams').innerHTML = ''; $('#teamsMsg').textContent = 'Chargement…';
+  const teams = await (await fetch('/api/teams?league='+encodeURIComponent(id))).json();
+  $('#teamsMsg').textContent = teams.length ? '' : 'Aucune liste pour ce championnat : ajoute les équipes à la main ci-dessous.';
+  teams.forEach(t => {
+    const d = el('div','team'+(has(t.name)?' on':''));
+    if (t.badge) { const i = el('img'); i.src = t.badge; i.loading = 'lazy'; i.onerror = () => i.remove(); d.append(i); }
+    d.append(el('span','',t.name));
+    d.onclick = () => { if (has(t.name)) st.teams = st.teams.filter(x => x.n !== t.name); else st.teams.push({ n: t.name, a: t.aliases || [] }); d.classList.toggle('on'); renderSel(); };
+    $('#teams').append(d);
+  });
+}
+function renderSel(){
+  const box = $('#sel'); box.innerHTML = '';
+  if (!st.teams.length) return box.append(el('span','muted','Aucune équipe'));
+  st.teams.forEach(t => { const c = el('span','chip on','✕ '+t.n); c.onclick = () => { st.teams = st.teams.filter(x => x !== t); renderSel();
+    document.querySelectorAll('.team').forEach(d => { if (d.textContent === t.n) d.classList.remove('on'); }); }; box.append(c); });
+}
+$('#mAdd').onclick = () => { const n = $('#mName').value.trim(); if (!n || has(n)) return;
+  st.teams.push({ n, a: $('#mAlias').value.split(',').map(s => s.trim()).filter(Boolean) }); $('#mName').value = $('#mAlias').value = ''; renderSel(); };
+
+$('#gen').onclick = () => {
+  const cfg = { teams: st.teams, leagues: st.leagues, channels: $('#chans').value.split('\n').map(s => s.trim()).filter(Boolean),
+    showAll: $('#showAll').checked, perTeam: $('#perTeam').checked };
+  const path = '/' + b64(cfg) + '/manifest.json';
+  $('#url').textContent = location.origin + path;
+  $('#stremio').href = 'stremio://' + location.host + path;
+  $('#out').style.display = 'block'; $('#out').scrollIntoView({ behavior: 'smooth' });
+};
+$('#copy').onclick = () => { navigator.clipboard.writeText($('#url').textContent); $('#copy').textContent = 'Copié ✓'; };
+init();
+</script></body></html>

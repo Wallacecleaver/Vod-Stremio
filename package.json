@@ -1,0 +1,10 @@
+{
+  "name": "vod-stremio",
+  "version": "0.1.0",
+  "description": "Addon Stremio : catalogue de rediffusions / résumés de football (YouTube officiel), config par équipes + dashboard",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test/smoke.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.19.2" },
+  "license": "MIT"
+}
