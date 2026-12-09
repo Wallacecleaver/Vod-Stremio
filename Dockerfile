@@ -8,6 +8,7 @@ COPY server.js ./
 COPY lib ./lib
 COPY data ./data
 COPY public ./public
+RUN mkdir -p /data && chown node:node /data
 VOLUME /data
 EXPOSE 7000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=3s CMD wget -qO- http://127.0.0.1:7000/logo.svg >/dev/null || exit 1
