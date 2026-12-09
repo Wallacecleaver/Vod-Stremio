@@ -1,8 +1,38 @@
 [
-  { "id": "ligue1",     "name": "Ligue 1",           "tsdb": "4334" },
-  { "id": "premier",    "name": "Premier League",    "tsdb": "4328" },
-  { "id": "laliga",     "name": "LaLiga",            "tsdb": "4335" },
-  { "id": "seriea",     "name": "Serie A",           "tsdb": "4332" },
-  { "id": "bundesliga", "name": "Bundesliga",        "tsdb": "4331" },
-  { "id": "ucl",        "name": "Champions League",  "tsdb": "4480" }
+  {
+    "id": "ligue1",
+    "name": "Ligue 1",
+    "tsdb": "4334",
+    "tsdbName": "French Ligue 1"
+  },
+  {
+    "id": "premier",
+    "name": "Premier League",
+    "tsdb": "4328",
+    "tsdbName": "English Premier League"
+  },
+  {
+    "id": "laliga",
+    "name": "LaLiga",
+    "tsdb": "4335",
+    "tsdbName": "Spanish La Liga"
+  },
+  {
+    "id": "seriea",
+    "name": "Serie A",
+    "tsdb": "4332",
+    "tsdbName": "Italian Serie A"
+  },
+  {
+    "id": "bundesliga",
+    "name": "Bundesliga",
+    "tsdb": "4331",
+    "tsdbName": "German Bundesliga"
+  },
+  {
+    "id": "ucl",
+    "name": "Champions League",
+    "tsdb": "4480",
+    "tsdbName": "UEFA Champions League"
+  }
 ]
