@@ -16,7 +16,7 @@ global.fetch = async (url, opt) => {
     ['CCCCCCCCCCC', 'Interview du coach #shorts', iso(1)],
     ['DDDDDDDDDDD', 'Visite du stade', iso(3)],
   ]), { status: 200 });
-  if (u.includes('thesportsdb')) return new Response(JSON.stringify({ teams: [{ strTeam: 'Paris SG', strAlternate: 'PSG, Paris Saint Germain', strBadge: 'https://x/b.png' }] }), { status: 200 });
+  if (u.includes('thesportsdb')) return new Response(JSON.stringify({ teams: [{ strTeam: 'Paris SG', strTeamAlternate: 'Paris Saint-Germain Football Club, PSG, County', strBadge: 'https://x/b.png' }] }), { status: 200 });
   throw new Error('fetch non mocké : ' + u);
 };
 
@@ -31,7 +31,9 @@ const { encode } = require('../lib/config');
   assert.equal((await get('/configure')).s, 200);
   assert.equal((await get('/admin')).s, 200);
   const teams = await json('/api/teams?league=ligue1');
-  assert(teams.find(t => t.name === 'Paris SG') && teams.find(t => t.name === 'Olympique Lyonnais'), 'équipes API + secours');
+  const psg = teams.find(t => t.name === 'Paris SG');
+  assert(psg && psg.aliases.includes('PSG') && !psg.aliases.includes('County') && !psg.aliases.some(a => /football club/i.test(a)), 'alias API filtrés');
+  assert( teams.find(t => t.name === 'Olympique Lyonnais'), 'équipes API + secours');
 
   const cfg = encode({ teams: [{ n: 'Paris Saint-Germain', a: ['PSG'] }], leagues: ['ligue1'], perTeam: true, showAll: true });
   const m = await json(`/${cfg}/manifest.json`);
