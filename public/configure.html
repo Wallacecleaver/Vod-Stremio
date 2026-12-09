@@ -76,11 +76,14 @@ async function init(){
 function el(tag, cls, txt){ const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
 function toggle(arr, v){ const i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i,1); }
 
-async function loadTeams(id, tab){
+let pollTimer;
+async function loadTeams(id, tab, retry = 0){
+  clearTimeout(pollTimer);
   document.querySelectorAll('#tabs .chip').forEach(c => c.classList.remove('on')); tab.classList.add('on');
-  $('#teams').innerHTML = ''; $('#teamsMsg').textContent = 'Chargement…';
+  if (!retry) { $('#teams').innerHTML = ''; $('#teamsMsg').textContent = 'Chargement…'; }
   const teams = await (await fetch('/api/teams?league='+encodeURIComponent(id))).json();
   $('#teamsMsg').textContent = teams.length ? '' : 'Aucune liste pour ce championnat : ajoute les équipes à la main ci-dessous.';
+  $('#teams').innerHTML = '';
   teams.forEach(t => {
     const d = el('div','team'+(has(t.name)?' on':''));
     if (t.badge) { const i = el('img'); i.src = t.badge; i.loading = 'lazy'; i.onerror = () => i.remove(); d.append(i); }
@@ -88,6 +91,8 @@ async function loadTeams(id, tab){
     d.onclick = () => { if (has(t.name)) st.teams = st.teams.filter(x => x.n !== t.name); else st.teams.push({ n: t.name, a: t.aliases || [] }); d.classList.toggle('on'); renderSel(); };
     $('#teams').append(d);
   });
+  // les logos manquants sont cherchés en arrière-plan côté serveur : on rafraîchit quelques fois
+  if (teams.some(t => !t.badge) && retry < 6 && tab.classList.contains('on')) pollTimer = setTimeout(() => loadTeams(id, tab, retry + 1), 20000);
 }
 function renderSel(){
   const box = $('#sel'); box.innerHTML = '';
