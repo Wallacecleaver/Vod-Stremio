@@ -2,6 +2,7 @@
 const os = require('os'), path = require('path'), fs = require('fs');
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'vod-'));
 process.env.ADMIN_PASSWORD = 'secret';
+process.env.TSDB_THROTTLE_MS = '0';
 const realFetch = global.fetch;
 const feed = vids => `<?xml version="1.0"?><feed xmlns:yt="x" xmlns:media="y"><title>Chaîne Test</title>` + vids.map(([id, t, d]) =>
   `<entry><yt:videoId>${id}</yt:videoId><title>${t}</title><published>${d}</published><media:group><media:description>desc</media:description><media:community><media:statistics views="10"/></media:community></media:group></entry>`).join('') + `</feed>`;
@@ -16,6 +17,7 @@ global.fetch = async (url, opt) => {
     ['CCCCCCCCCCC', 'Interview du coach #shorts', iso(1)],
     ['DDDDDDDDDDD', 'Visite du stade', iso(3)],
   ]), { status: 200 });
+  if (u.includes('searchteams.php')) return new Response(JSON.stringify({ teams: decodeURIComponent(u).includes('Toulouse') ? [{ strTeam: 'Toulouse', strTeamAlternate: 'Toulouse FC, TFC', idLeague: '4334', strBadge: 'https://x/t.png' }] : [] }), { status: 200 });
   if (u.includes('thesportsdb')) return new Response(JSON.stringify({ teams: [{ strTeam: 'Wigan Athletic', idLeague: '4396', strBadge: 'x' }, { strTeam: 'Paris SG', idLeague: '4334', strTeamAlternate: 'Paris Saint-Germain Football Club, PSG, County', strBadge: 'https://x/b.png' }] }), { status: 200 });
   throw new Error('fetch non mocké : ' + u);
 };
@@ -32,6 +34,9 @@ const { encode } = require('../lib/config');
   assert.equal((await get('/admin')).s, 200);
   const teams = await json('/api/teams?league=ligue1');
   const psg = teams.find(t => t.name === 'Paris SG');
+  assert.equal(teams.filter(t => /paris/i.test(t.name) && !/fc$/i.test(t.name)).length, 1, 'pas de doublon Paris SG / Paris Saint-Germain');
+  assert.equal(teams.find(t => t.name === 'Toulouse FC').badge, 'https://x/t.png/tiny', 'logo trouvé par recherche');
+  assert(!teams.find(t => t.name === 'Olympique Lyonnais').badge, 'pas de mauvais logo');
   assert(!teams.find(t => t.name === 'Wigan Athletic'), 'équipes hors championnat filtrées');
   assert(psg && psg.aliases.includes('PSG') && !psg.aliases.includes('County') && !psg.aliases.some(a => /football club/i.test(a)), 'alias API filtrés');
   assert( teams.find(t => t.name === 'Olympique Lyonnais'), 'équipes API + secours');
